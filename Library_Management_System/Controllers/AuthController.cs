@@ -55,7 +55,7 @@ namespace Library_Management_System.Controllers
                 UserName = dto.Email,
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             var result = await _userManager.CreateAsync(user, dto.Password);

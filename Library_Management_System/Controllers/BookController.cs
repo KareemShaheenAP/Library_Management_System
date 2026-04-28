@@ -22,15 +22,15 @@ namespace Library_Management_System.Controllers
             _context = context;
             _mapper = mapper;
         }
-
+        [Authorize(Roles = "User,Admin,Librarian")]
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var books = await _context.Books.ToListAsync();
+            var books = await _context.Books.Where(c=> c.IsDeleted == false).ToListAsync();
             var bookDTOs = _mapper.Map<List<GetBookDto>>(books);
             return Ok(bookDTOs);
         }
-
+        [Authorize(Roles = "User,Admin,Librarian")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetId(Guid id)
         {
@@ -47,6 +47,9 @@ namespace Library_Management_System.Controllers
         public async Task<IActionResult> AddBook([FromForm] CreateBookDto book)
         {
             var newBook = _mapper.Map<Book>(book);
+            newBook.CreatedBy = User.Identity?.Name;
+            newBook.CreatedAt = DateTime.UtcNow;
+
             await _context.Books.AddAsync(newBook);
             await _context.SaveChangesAsync();
             return Ok(newBook);
@@ -63,7 +66,8 @@ namespace Library_Management_System.Controllers
             }
             book.Title = updateBook.Title;
             book.Description = updateBook.Description;
-            book.UpdatedAt = DateTime.Now;
+            book.UpdatedAt = DateTime.UtcNow;
+            book.UpdatedBy = User.Identity?.Name;
             book.TotalCopies = updateBook.TotalCopies;
             book.ISBN = updateBook.ISBN;
             book.PublicationYear = updateBook.PublicationYear;
@@ -84,25 +88,32 @@ namespace Library_Management_System.Controllers
                 return NotFound();
             }
             book.IsDeleted = true;
+            book.DeletedAt = DateTime.UtcNow;
+            book.DeletedBy = User.Identity?.Name;
+
             _context.Books.Update(book); // No Await in update
             await _context.SaveChangesAsync();
             return Ok(book);
         }
-
+        [Authorize(Roles = "User,Admin,Librarian")]
         [HttpGet("GetAvailableBooks")]
         public async Task<IActionResult> GetAvailableBooks()
         {
-            var books = await _context.Books.Where(c => c.AvailableCopies > 0).ToListAsync();
+            var books = await _context.Books.Where(c => c.AvailableCopies > 0 && c.IsDeleted == false).ToListAsync();
             return Ok(books);
 
         }
-
+        [Authorize(Roles = "User,Admin,Librarian")]
         [HttpGet("SearchByTitle")]
-        public async Task<IActionResult> GetBooksByTitle()
+        public async Task<IActionResult> GetBooksByTitle([FromQuery(Name = "searchquery")] string searchquery)
         {
-            var books = await _context.Books.Where(c => c.AvailableCopies > 0).ToListAsync();
-            return Ok(books);
+            if (string.IsNullOrWhiteSpace(searchquery))
+                return BadRequest("searchquery is required.");
 
+            var books = await _context.Books
+        .Where(c => !c.IsDeleted && EF.Functions.Like(c.Title, $"%{searchquery}%"))
+        .ToListAsync();
+            return Ok(books);
         }
     }
 }

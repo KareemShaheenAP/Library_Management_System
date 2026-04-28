@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <Folder Include="Migrations\" />
-    <Folder Include="WWWroot\" />
+    <Folder Include="wwwroot\" />
   </ItemGroup>
 
 </Project>
