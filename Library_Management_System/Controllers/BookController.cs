@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
 using Library_Management_System.Data;
 using Library_Management_System.DTO.Book;
-using Library_Management_System.DTO.Category;
 using Library_Management_System.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

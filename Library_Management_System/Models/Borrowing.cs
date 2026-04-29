@@ -1,4 +1,5 @@
-﻿using Library_Management_System.Common;
+﻿using AutoMapper.Configuration.Annotations;
+using Library_Management_System.Common;
 
 namespace Library_Management_System.Models
 {

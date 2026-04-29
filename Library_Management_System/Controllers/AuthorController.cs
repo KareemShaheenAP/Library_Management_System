@@ -3,7 +3,6 @@ using Library_Management_System.Data;
 using Library_Management_System.DTO.Author;
 using Library_Management_System.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -93,7 +92,7 @@ namespace Library_Management_System.Controllers
             return Ok(author);
         }
         [Authorize(Roles = "User,Admin,Librarian")]
-        [HttpGet("GetByAuhorBook/{id}/books")]
+        [HttpGet("GetByAuthorBook/{id}/books")]
         public async Task<IActionResult> GetBookByAuthor(Guid id)
         {
             var authorBooks = await _context.Books.Where(b => b.AuthorId == id && b.IsDeleted == false).ToListAsync();
